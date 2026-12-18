@@ -1,0 +1,8 @@
+{
+  "appId": "de.olching.splbeat",
+  "appName": "SPL Beat Lab",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

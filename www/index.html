@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>35 Hz Beat Lab</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="header">
+        <div>
+          <h1>35 Hz Beat Lab</h1>
+          <p class="muted">Offline Web Audio · Sub-Pulse &amp; Test</p>
+        </div>
+        <span class="badge" id="engine-state">AUS</span>
+      </header>
+
+      <section class="card">
+        <div class="grid-2">
+          <label class="field">
+            <span class="muted">Frequenz (Hz)</span>
+            <input id="freq-input" type="number" min="15" max="120" step="1" value="35" />
+          </label>
+          <label class="field">
+            <span class="muted">BPM</span>
+            <input id="bpm-input" type="number" min="60" max="220" step="1" value="140" />
+          </label>
+        </div>
+
+        <div class="grid-3" id="patterns">
+          <button class="preset active" data-pattern="4on4" type="button">4/4 Kick</button>
+          <button class="preset" data-pattern="offbeat" type="button">Offbeat</button>
+          <button class="preset" data-pattern="burst" type="button">Burst</button>
+        </div>
+
+        <label class="field">
+          <span class="muted">Pegel (max. 0.85 zum Schutz)</span>
+          <input id="gain-slider" type="range" min="0.05" max="0.85" step="0.01" value="0.45" />
+        </label>
+
+        <div class="grid-2">
+          <button class="btn" id="toggle-beat" type="button">Start</button>
+          <button class="btn ghost" id="export-wav" type="button">WAV Export (8s)</button>
+        </div>
+        <p class="muted" id="status-msg">Bereit. Gain erst vorsichtig hochziehen.</p>
+      </section>
+    </main>
+    <script src="./app.js"></script>
+  </body>
+</html>
