@@ -3,31 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <title>GZ SPL Controller</title>
+    <title>Ground Zero Audio - SPL Lab</title>
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <!-- Verstecktes Setup & Notizen-Drawer -->
+    <!-- Verstecktes Notizen-Drawer-Menü -->
     <div id="drawer-backdrop" class="drawer-backdrop"></div>
     <aside id="drawer" class="drawer">
       <div class="drawer-header">
-        <h2>SETUP & NOTIZEN</h2>
-        <button id="close-drawer" class="icon-btn">✕</button>
+        <h2>SPL LOGBUCH</h2>
+        <button id="close-drawer" class="icon-btn-close">✕</button>
       </div>
       
       <div class="drawer-content">
         <div class="field">
-          <span class="label">Betriebsmodus</span>
-          <div class="segmented">
-            <button class="seg-btn active" data-mode="sine">Dauerton (SPL)</button>
-            <button class="seg-btn" data-mode="beat">4/4 Beat Mode</button>
-          </div>
-        </div>
-
-        <hr class="divider" />
-
-        <div class="field">
-          <span class="label">dB Messung loggen</span>
+          <span class="label">dB Messung eintragen</span>
           <div class="log-inputs">
             <input id="note-hz" type="number" placeholder="Hz" readonly />
             <input id="note-db" type="number" step="0.1" placeholder="dB" />
@@ -46,48 +36,73 @@
                 <th></th>
               </tr>
             </thead>
-            <tbody id="log-body">
-              <!-- Logs landen hier -->
-            </tbody>
+            <tbody id="log-body"></tbody>
           </table>
         </div>
       </div>
     </aside>
 
+    <!-- Haupt-App -->
     <main class="app">
-      <!-- Header -->
-      <header class="header">
-        <div>
-          <p class="eyebrow">GROUND ZERO AUDIO</p>
-          <h1 id="hd-hz">35 Hz</h1>
-          <span id="sub-badge" class="badge">SPL SINE</span>
-          <span id="danger-badge" class="badge danger hidden">⚠️ SUB-25HZ GEFAHR</span>
-        </div>
-        <button id="open-drawer" class="icon-btn">⚙️</button>
+      <!-- Top Bar -->
+      <header class="topbar">
+        <span class="brand-title">GROUND ZERO AUDIO</span>
+        <button id="open-drawer" class="gear-btn" aria-label="Notizen öffnen">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
       </header>
 
-      <!-- Subwoofer Visualizer -->
-      <section class="visualizer-container">
-        <div class="woofer-wrapper" id="woofer-wrapper">
-          <img src="./RT3E-drDdF.jpg" id="sub-img" alt="Ground Zero Subwoofer" class="sub-img" />
-          <div class="wave-ring r1"></div>
-          <div class="wave-ring r2"></div>
+      <!-- Frequenz-Anzeige & Status-Pill -->
+      <section class="readout">
+        <h1 id="hd-hz">35 Hz</h1>
+        <div class="status-row">
+          <div class="status-pill" id="status-pill">
+            <span class="dot" id="status-dot"></span>
+            <span id="status-text">SPL SINE</span>
+          </div>
+          <div class="status-pill danger hidden" id="danger-pill">
+            <span>⚠️ SUB-25Hz</span>
+          </div>
         </div>
       </section>
 
-      <!-- Bottom Controls -->
-      <section class="controls">
-        <div class="slider-wrapper">
-          <div class="slider-labels">
-            <span class="limit">5 Hz</span>
-            <span class="center-label">FREQUENZ (5 - 60 Hz)</span>
-            <span class="limit">60 Hz</span>
+      <!-- Subwoofer Bühne mit Glow, Ringen & Waveform -->
+      <section class="stage">
+        <div class="ambient-glow" id="ambient-glow"></div>
+        <canvas id="fx-canvas" width="420" height="340"></canvas>
+        <div class="woofer-wrapper" id="woofer-wrapper">
+          <img src="./gz-sub.png" id="sub-img" alt="Ground Zero Subwoofer" class="sub-img" />
+        </div>
+      </section>
+
+      <!-- Unterer Steuerbereich -->
+      <section class="bottom-controls">
+        <div class="slider-section">
+          <p class="slider-title">FREQUENCY (5 - 60 Hz)</p>
+          <div class="ruler-track">
+            <div class="ticks ticks-top" id="ticks-top"></div>
+            <input id="hz-slider" type="range" min="5" max="60" step="1" value="35" />
+            <div class="ticks ticks-bottom" id="ticks-bottom"></div>
           </div>
-          <input id="hz-slider" type="range" min="5" max="60" step="1" value="35" />
-          <div class="current-hz-indicator" id="hz-indicator">35 Hz</div>
+          <div class="slider-values">
+            <span>5 Hz</span>
+            <span id="slider-current-hz" class="val-center">35 Hz</span>
+            <span>60 Hz</span>
+          </div>
         </div>
 
-        <button id="power-btn" class="btn-power">START SPL</button>
+        <button id="power-btn" class="btn-start">
+          <span id="power-icon" class="play-icon">▶</span>
+          <span id="power-label">START SPL</span>
+        </button>
+
+        <div class="mode-switch">
+          <button class="mode-btn active" data-mode="sine">CONTINUOUS SINE</button>
+          <button class="mode-btn" data-mode="beat">4/4 BEAT MODE</button>
+        </div>
       </section>
     </main>
 
