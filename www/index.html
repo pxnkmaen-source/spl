@@ -3,21 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <title>GZ SPL Lab</title>
+    <title>GZ SPL Controller</title>
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
+    <!-- Verstecktes Setup & Notizen-Drawer -->
     <div id="drawer-backdrop" class="drawer-backdrop"></div>
-    
-    <!-- Verstecktes Drawer-Menü -->
     <aside id="drawer" class="drawer">
       <div class="drawer-header">
-        <h2>System Setup</h2>
+        <h2>SETUP & NOTIZEN</h2>
         <button id="close-drawer" class="icon-btn">✕</button>
       </div>
       
       <div class="drawer-content">
-        <!-- Modus-Umschalter -->
         <div class="field">
           <span class="label">Betriebsmodus</span>
           <div class="segmented">
@@ -28,14 +26,13 @@
 
         <hr class="divider" />
 
-        <!-- SPL Notizbuch -->
         <div class="field">
           <span class="label">dB Messung loggen</span>
           <div class="log-inputs">
-            <input id="note-hz" type="number" placeholder="Hz" />
+            <input id="note-hz" type="number" placeholder="Hz" readonly />
             <input id="note-db" type="number" step="0.1" placeholder="dB" />
             <input id="note-vol" type="number" placeholder="Vol" />
-            <button id="save-note-btn" class="btn-sub">+</button>
+            <button id="save-note-btn" class="btn-add">+</button>
           </div>
         </div>
 
@@ -50,7 +47,7 @@
               </tr>
             </thead>
             <tbody id="log-body">
-              <!-- Notizen landen hier -->
+              <!-- Logs landen hier -->
             </tbody>
           </table>
         </div>
@@ -58,31 +55,39 @@
     </aside>
 
     <main class="app">
+      <!-- Header -->
       <header class="header">
         <div>
           <p class="eyebrow">GROUND ZERO AUDIO</p>
           <h1 id="hd-hz">35 Hz</h1>
+          <span id="sub-badge" class="badge">SPL SINE</span>
+          <span id="danger-badge" class="badge danger hidden">⚠️ SUB-25HZ GEFAHR</span>
         </div>
         <button id="open-drawer" class="icon-btn">⚙️</button>
       </header>
 
-      <!-- Woofer Visualizer -->
-      <section class="visualizer-card">
-        <canvas id="woof-canvas" width="400" height="360"></canvas>
-        <span class="mode-badge" id="mode-badge">SPL SINE</span>
+      <!-- Subwoofer Visualizer -->
+      <section class="visualizer-container">
+        <div class="woofer-wrapper" id="woofer-wrapper">
+          <img src="./RT3E-drDdF.jpg" id="sub-img" alt="Ground Zero Subwoofer" class="sub-img" />
+          <div class="wave-ring r1"></div>
+          <div class="wave-ring r2"></div>
+        </div>
       </section>
 
-      <!-- Bedienpanel -->
-      <section class="control-card">
-        <label class="field">
-          <div class="row-between">
-            <span class="label">Frequenz</span>
-            <span id="hz-val">35 Hz</span>
+      <!-- Bottom Controls -->
+      <section class="controls">
+        <div class="slider-wrapper">
+          <div class="slider-labels">
+            <span class="limit">5 Hz</span>
+            <span class="center-label">FREQUENZ (5 - 60 Hz)</span>
+            <span class="limit">60 Hz</span>
           </div>
-          <input id="hz-slider" type="range" min="5" max="500" step="1" value="35" />
-        </label>
+          <input id="hz-slider" type="range" min="5" max="60" step="1" value="35" />
+          <div class="current-hz-indicator" id="hz-indicator">35 Hz</div>
+        </div>
 
-        <button id="power-btn" class="btn power-off">Start SPL</button>
+        <button id="power-btn" class="btn-power">START SPL</button>
       </section>
     </main>
 
