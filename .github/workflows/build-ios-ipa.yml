@@ -1,54 +1,46 @@
-name: Build iOS IPA
+name: Build iOS SPL App
 
 on:
-  workflow_dispatch:
   push:
     branches: [ main ]
+  workflow_dispatch:
 
 jobs:
-  build-ipa:
+  build:
     runs-on: macos-latest
     steps:
-      - name: Checkout Repo
+      - name: Checkout repo
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 20
 
-      - name: Install Dependencies
-        run: npm install
-
-      - name: Add & Sync iOS Platform
+      - name: Normalize icon path
         run: |
-          if [ ! -d "ios" ]; then
-            npx cap add ios
+          mkdir -p assets
+          if [ -f icon.png ] && [ ! -f assets/icon.png ]; then
+            cp icon.png assets/icon.png
           fi
-          npx cap sync ios
-          cd ios/App && pod install --repo-update
 
-      - name: Archive & Export Unsigned IPA
+      - name: Install dependencies
         run: |
-          cd ios/App
+          npm ci || npm install
+          npm install -D @capacitor/assets
+
+      - name: Generate iOS App Icon
+        run: npx capacitor-assets generate --ios
+
+      - name: Sync Capacitor iOS
+        run: npx cap sync ios
+
+      - name: Build Xcode project (unsigned archive check)
+        run: |
           xcodebuild \
-            -workspace App.xcworkspace \
+            -workspace ios/App/App.xcworkspace \
             -scheme App \
-            -configuration Release \
             -sdk iphoneos \
-            -derivedDataPath build \
+            -configuration Release \
             CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGNING_IDENTITY="" \
-            archive -archivePath build/App.xcarchive
-
-          rm -rf build/ipa
-          mkdir -p build/ipa/Payload
-          cp -R build/App.xcarchive/Products/Applications/App.app build/ipa/Payload/
-          (cd build/ipa && zip -qr ../App-unsigned.ipa Payload)
-
-      - name: Upload IPA Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: ios-ipa
-          path: ios/App/build/App-unsigned.ipa
+            build
