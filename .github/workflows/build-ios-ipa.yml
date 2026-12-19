@@ -44,7 +44,7 @@ jobs:
       - name: Sync Capacitor iOS
         run: npx cap sync ios
 
-      - name: Build Xcode project (unsigned archive check)
+      - name: Build Xcode archive (unsigned)
         run: |
           xcodebuild \
             -workspace ios/App/App.xcworkspace \
@@ -55,8 +55,15 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             archive
 
-      - name: Upload archive artifact
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p build/Payload
+          cp -r build/App.xcarchive/Products/Applications/App.app build/Payload/
+          cd build
+          zip -r SPL-App.ipa Payload
+
+      - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ios-app-archive
-          path: build/App.xcarchive
+          name: SPL-App-IPA
+          path: build/SPL-App.ipa
