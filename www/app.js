@@ -1,6 +1,8 @@
 const STORAGE_KEY = "gz_spl_logs_v3";
 
 const hzSlider = document.getElementById("hz-slider");
+const hzMinus = document.getElementById("hz-minus");
+const hzPlus = document.getElementById("hz-plus");
 const hdHz = document.getElementById("hd-hz");
 const sliderCurrentHz = document.getElementById("slider-current-hz");
 const statusText = document.getElementById("status-text");
@@ -26,7 +28,7 @@ const noteVol = document.getElementById("note-vol");
 const saveNoteBtn = document.getElementById("save-note-btn");
 const logBody = document.getElementById("log-body");
 
-// Skala-Ticks generieren (exakt wie im Mockup)
+// Skala-Ticks generieren
 function buildTicks(containerId) {
   const el = document.getElementById(containerId);
   el.innerHTML = "";
@@ -44,10 +46,16 @@ let audioCtx = null;
 let osc = null;
 let gainNode = null;
 let isRunning = false;
-let activeMode = "sine"; // "sine" | "beat"
+let activeMode = "sine"; // "sine" | "beat" | "sweep"
 let beatTimer = null;
+let sweepTimer = null;
 let currentVolume = 0;
 let phase = 0;
+
+// Sweep-Grenzen für die Peak-Suche
+const SWEEP_MIN = 25;
+const SWEEP_MAX = 55;
+const SWEEP_STEP_MS = 450;
 
 function toggleDrawer(open) {
   drawer.classList.toggle("open", open);
@@ -63,31 +71,46 @@ modeBtns.forEach(btn => {
     modeBtns.forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
     activeMode = btn.dataset.mode;
-    statusText.textContent = activeMode === "sine" ? "SPL SINE" : "4/4 BEAT";
+
+    if (activeMode === "sine") statusText.textContent = "SPL SINE";
+    if (activeMode === "beat") statusText.textContent = "4/4 BEAT";
+    if (activeMode === "sweep") statusText.textContent = "SWEEP 25–55";
+
     if (isRunning) {
       restartAudio();
     }
   });
 });
 
-function updateUi(freq) {
-  hdHz.textContent = `${freq} Hz`;
-  sliderCurrentHz.textContent = `${freq} Hz`;
-  noteHz.value = freq;
+function setFrequency(freq) {
+  const clamped = Math.max(5, Math.min(60, parseInt(freq, 10) || 35));
+  hzSlider.value = clamped;
+  hdHz.textContent = `${clamped} Hz`;
+  sliderCurrentHz.textContent = `${clamped} Hz`;
+  noteHz.value = clamped;
 
-  if (freq < 25) {
+  if (clamped < 25) {
     dangerPill.classList.remove("hidden");
   } else {
     dangerPill.classList.add("hidden");
   }
 
   if (osc && isRunning && audioCtx) {
-    osc.frequency.setTargetAtTime(freq, audioCtx.currentTime, 0.015);
+    osc.frequency.setTargetAtTime(clamped, audioCtx.currentTime, 0.02);
   }
 }
 
 hzSlider.addEventListener("input", (e) => {
-  updateUi(parseInt(e.target.value, 10));
+  setFrequency(e.target.value);
+});
+
+// +/- 1 Hz Feintuning-Buttons
+hzMinus.addEventListener("click", () => {
+  setFrequency(parseInt(hzSlider.value, 10) - 1);
+});
+
+hzPlus.addEventListener("click", () => {
+  setFrequency(parseInt(hzSlider.value, 10) + 1);
 });
 
 // Zeichnet die konzentrischen Bögen + Waveform-Balken hinter dem Subwoofer
@@ -99,7 +122,6 @@ function drawFX(intensity, freq) {
 
   ctx.clearRect(0, 0, w, h);
 
-  // 1. Konzentrische Schallwellen-Bögen (wie im Bild)
   const radii = [125, 146, 168];
   radii.forEach((r, idx) => {
     const dynR = r + intensity * (idx + 1) * 7;
@@ -107,35 +129,28 @@ function drawFX(intensity, freq) {
     ctx.strokeStyle = `rgba(111, 227, 242, ${Math.max(0.03, alpha)})`;
     ctx.lineWidth = 1.6;
 
-    // Bogen oben-links
     ctx.beginPath();
     ctx.arc(cx, cy, dynR, Math.PI * 1.18, Math.PI * 1.48);
     ctx.stroke();
 
-    // Bogen oben-rechts
     ctx.beginPath();
     ctx.arc(cx, cy, dynR, Math.PI * 1.62, Math.PI * 1.88);
     ctx.stroke();
 
-    // Bogen unten-links
     ctx.beginPath();
     ctx.arc(cx, cy, dynR, Math.PI * 0.62, Math.PI * 0.88);
     ctx.stroke();
 
-    // Bogen unten-rechts
     ctx.beginPath();
     ctx.arc(cx, cy, dynR, Math.PI * 0.14, Math.PI * 0.42);
     ctx.stroke();
   });
 
-  // 2. Vertikale Waveform-Balken links & rechts vom Korb
   const barCount = 54;
   const barSpacing = w / barCount;
   for (let i = 0; i < barCount; i++) {
     const x = i * barSpacing + barSpacing / 2;
     const distFromCenter = Math.abs(x - cx) / (w / 2);
-
-    // Nur außen deutlich sichtbar, innen sanft ausblenden
     const envelope = Math.sin(distFromCenter * Math.PI);
     const wave = Math.abs(Math.sin(phase * 0.12 + i * (0.28 + freq * 0.004)));
     const baseHeight = 8 + envelope * 42;
@@ -161,7 +176,7 @@ function renderLoop() {
 
     if (activeMode === "beat") {
       excursionIntensity = currentVolume;
-      currentVolume *= 0.88; // sanftes Zurückfedern nach jedem Kick
+      currentVolume *= 0.88;
     } else {
       const wave = 0.5 + 0.5 * Math.sin(Date.now() * 0.001 * freq * Math.PI * 0.5);
       excursionIntensity = 0.35 + wave * 0.65;
@@ -184,6 +199,10 @@ function stopAudio() {
   if (beatTimer) {
     clearInterval(beatTimer);
     beatTimer = null;
+  }
+  if (sweepTimer) {
+    clearInterval(sweepTimer);
+    sweepTimer = null;
   }
   if (osc) {
     try { osc.stop(); osc.disconnect(); } catch (e) {}
@@ -210,9 +229,14 @@ function startAudio() {
   osc = audioCtx.createOscillator();
   gainNode = audioCtx.createGain();
 
-  const freq = parseInt(hzSlider.value, 10);
+  let startFreq = parseInt(hzSlider.value, 10);
+  if (activeMode === "sweep") {
+    startFreq = SWEEP_MIN;
+    setFrequency(SWEEP_MIN);
+  }
+
   osc.type = "sine";
-  osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+  osc.frequency.setValueAtTime(startFreq, audioCtx.currentTime);
 
   osc.connect(gainNode);
   gainNode.connect(audioCtx.destination);
@@ -224,7 +248,6 @@ function startAudio() {
   powerLabel.textContent = "STOP SPL";
 
   if (activeMode === "beat") {
-    // Echter 4/4 Takt (130 BPM ≈ 461 ms pro Schlag)
     const triggerKick = () => {
       if (!audioCtx || !gainNode) return;
       const now = audioCtx.currentTime;
@@ -237,6 +260,18 @@ function startAudio() {
 
     triggerKick();
     beatTimer = setInterval(triggerKick, 461);
+  } else if (activeMode === "sweep") {
+    gainNode.gain.setValueAtTime(0.001, audioCtx.currentTime);
+    gainNode.gain.linearRampToValueAtTime(0.45, audioCtx.currentTime + 0.08);
+
+    let currentSweepHz = SWEEP_MIN;
+    sweepTimer = setInterval(() => {
+      currentSweepHz += 1;
+      if (currentSweepHz > SWEEP_MAX) {
+        currentSweepHz = SWEEP_MIN;
+      }
+      setFrequency(currentSweepHz);
+    }, SWEEP_STEP_MS);
   } else {
     gainNode.gain.setValueAtTime(0.001, audioCtx.currentTime);
     gainNode.gain.linearRampToValueAtTime(0.45, audioCtx.currentTime + 0.08);
@@ -274,7 +309,7 @@ function renderNotes() {
       <td>${item.hz} Hz</td>
       <td><strong>${item.db} dB</strong></td>
       <td>Vol ${item.vol}</td>
-      <td><button class="del-btn" onclick="deleteNote(${index})">×</button></td>
+      <td><button type="button" class="del-btn" onclick="deleteNote(${index})">×</button></td>
     `;
     logBody.appendChild(tr);
   });
@@ -287,20 +322,26 @@ window.deleteNote = (index) => {
   renderNotes();
 };
 
-saveNoteBtn.addEventListener("click", () => {
-  const hz = noteHz.value || hzSlider.value;
-  const db = noteDb.value.trim();
+saveNoteBtn.addEventListener("click", (e) => {
+  e.preventDefault();
+  const hz = noteHz.value.trim() || hzSlider.value;
+  const dbRaw = noteDb.value.trim().replace(",", ".");
   const vol = noteVol.value.trim();
-  if (!db) return;
+
+  if (!dbRaw) {
+    noteDb.focus();
+    return;
+  }
 
   const notes = loadNotes();
-  notes.unshift({ hz, db, vol: vol || "-" });
+  notes.unshift({ hz, db: dbRaw, vol: vol || "-" });
   localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
 
   noteDb.value = "";
   noteVol.value = "";
+  noteDb.blur();
   renderNotes();
 });
 
-updateUi(35);
+setFrequency(35);
 renderNotes();
