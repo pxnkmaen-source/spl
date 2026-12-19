@@ -4,26 +4,411 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
   <title>Ground Zero Audio — SPL Lab</title>
-  <link rel="stylesheet" href="style.css" />
+  <style>
+    :root {
+      --bg-void: #06050b;
+      --vc-pink: #ff2a85;
+      --vc-cyan: #00f0ff;
+      --vc-purple: #9d4edd;
+      --vc-yellow: #ffd60a;
+      --danger-red: #ff003c;
+      --panel: rgba(14, 13, 24, 0.9);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg-void);
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 52%, rgba(255, 42, 133, 0.16), transparent 55%),
+        radial-gradient(circle at 85% 12%, rgba(0, 240, 255, 0.12), transparent 45%),
+        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 6px),
+        repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 6px);
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      width: 100%;
+      height: 100dvh;
+      padding-top: calc(env(safe-area-inset-top) + 8px);
+      padding-bottom: calc(env(safe-area-inset-bottom) + 10px);
+      padding-left: calc(env(safe-area-inset-left) + 14px);
+      padding-right: calc(env(safe-area-inset-right) + 14px);
+      gap: 8px;
+    }
+
+    .gz-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: linear-gradient(135deg, rgba(255, 42, 133, 0.16), var(--panel));
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .gz-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .gz-logo-svg {
+      width: 34px;
+      height: 34px;
+      min-width: 34px;
+      display: block;
+      filter: drop-shadow(0 0 8px rgba(255, 42, 133, 0.55));
+    }
+
+    .gz-wordmark {
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 1.2px;
+      white-space: nowrap;
+    }
+
+    .gz-tag {
+      font-size: 10px;
+      padding: 1px 5px;
+      margin-left: 4px;
+      border-radius: 3px;
+      background: var(--vc-pink);
+      color: #fff;
+      vertical-align: middle;
+    }
+
+    .gz-sub {
+      font-size: 10px;
+      letter-spacing: 1px;
+      color: var(--vc-cyan);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .gz-gear {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-size: 17px;
+    }
+
+    .freq-block {
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .freq-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+    }
+
+    .step-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 6px;
+      border: 1px solid rgba(0, 240, 255, 0.55);
+      background: rgba(12, 14, 26, 0.92);
+      color: var(--vc-cyan);
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .step-btn:active {
+      border-color: var(--vc-pink);
+      color: var(--vc-pink);
+      transform: scale(0.95);
+    }
+
+    .freq-readout {
+      min-width: 145px;
+      line-height: 1;
+    }
+
+    #freq-value {
+      font-size: clamp(46px, 11vw, 64px);
+      font-weight: 900;
+      letter-spacing: -1px;
+      text-shadow: 0 0 18px rgba(0, 240, 255, 0.6), 0 0 34px rgba(255, 42, 133, 0.35);
+    }
+
+    .freq-unit {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--vc-pink);
+      margin-left: 4px;
+    }
+
+    .status-pills {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .pill {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      padding: 3px 9px;
+      border-radius: 4px;
+      border: 1px solid currentColor;
+    }
+
+    .pill-cyan {
+      color: var(--vc-cyan);
+      background: rgba(0, 240, 255, 0.1);
+    }
+
+    .pill-pink {
+      color: var(--vc-pink);
+      background: rgba(255, 42, 133, 0.12);
+    }
+
+    .hazard-tape {
+      display: none;
+      width: 100%;
+      flex-shrink: 0;
+      overflow: hidden;
+      border-top: 2px solid #000;
+      border-bottom: 2px solid #000;
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--vc-yellow),
+        var(--vc-yellow) 14px,
+        #111 14px,
+        #111 28px
+      );
+      box-shadow: 0 0 16px rgba(255, 214, 10, 0.45);
+    }
+
+    .hazard-tape.active {
+      display: block;
+    }
+
+    .hazard-track {
+      display: flex;
+      width: max-content;
+      animation: tape-scroll 9s linear infinite;
+      padding: 4px 0;
+    }
+
+    .hazard-track span {
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      color: #000;
+      background: rgba(255, 214, 10, 0.94);
+      padding: 1px 10px;
+      margin-right: 24px;
+      border-radius: 2px;
+      white-space: nowrap;
+    }
+
+    @keyframes tape-scroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .woofer-stage {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+    }
+
+    .woofer-rings {
+      position: absolute;
+      width: min(70vw, 280px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 2px solid rgba(0, 240, 255, 0.35);
+      box-shadow: inset 0 0 32px rgba(255, 42, 133, 0.25), 0 0 28px rgba(0, 240, 255, 0.2);
+      pointer-events: none;
+    }
+
+    .woofer-media {
+      position: relative;
+      max-width: 100%;
+      max-height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #woofer-img {
+      max-width: 100%;
+      max-height: min(36dvh, 270px);
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.85));
+    }
+
+    #woofer-fallback {
+      display: none;
+      width: min(62vw, 235px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle, #181822 0 24%, #0c0c12 25% 58%, #22222d 59% 74%, #09090e 75% 100%);
+      border: 5px solid #2b2b38;
+      box-shadow: 0 0 28px rgba(0, 240, 255, 0.22);
+      align-items: center;
+      justify-content: center;
+      color: var(--vc-yellow);
+      font-weight: 900;
+      font-size: 12px;
+      letter-spacing: 1.5px;
+      text-align: center;
+    }
+
+    .playing .woofer-rings {
+      animation: ring-pulse 0.28s ease-out infinite;
+    }
+
+    .playing .woofer-media {
+      animation: woofer-flex 0.14s ease-in-out infinite;
+    }
+
+    @keyframes woofer-flex {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    @keyframes ring-pulse {
+      0% { transform: scale(0.95); opacity: 0.9; }
+      100% { transform: scale(1.12); opacity: 0.15; }
+    }
+
+    .controls-dock {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .slider-box {
+      padding: 8px 12px;
+      border-radius: 6px;
+      background: var(--panel);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .slider-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      color: rgba(255, 255, 255, 0.72);
+      text-align: center;
+      margin-bottom: 4px;
+    }
+
+    #freq-slider {
+      width: 100%;
+      accent-color: var(--vc-pink);
+    }
+
+    .slider-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--vc-cyan);
+      margin-top: 2px;
+    }
+
+    .transport-btn {
+      width: 100%;
+      height: 52px;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 1.8px;
+      color: #fff;
+      background: linear-gradient(90deg, var(--vc-pink), var(--vc-purple), var(--vc-cyan));
+      box-shadow: 0 0 22px rgba(255, 42, 133, 0.45);
+    }
+
+    .transport-btn.running {
+      background: linear-gradient(90deg, var(--danger-red), var(--vc-pink));
+      box-shadow: 0 0 26px rgba(255, 0, 60, 0.75);
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .mode-btn {
+      height: 38px;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: var(--panel);
+      color: rgba(255, 255, 255, 0.75);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+    }
+
+    .mode-btn.active {
+      color: var(--vc-cyan);
+      border-color: var(--vc-cyan);
+      background: rgba(0, 240, 255, 0.12);
+    }
+  </style>
 </head>
 <body>
   <div id="app" class="app-shell">
-    <!-- Offizieller Ground-Zero-Style Header -->
     <header class="gz-header">
       <div class="gz-brand">
-        <div class="gz-emblem" aria-hidden="true">
-          <svg viewBox="0 0 64 64" class="gz-logo-svg">
-            <polygon points="32,3 59,18 59,46 32,61 5,46 5,18" fill="none" stroke="url(#gzGrad)" stroke-width="4" />
-            <path d="M18 22 H44 L36 33 H46 L22 47 L28 36 H18 Z" fill="url(#gzGrad)" />
-            <defs>
-              <linearGradient id="gzGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#ffd60a" />
-                <stop offset="55%" stop-color="#ff2a85" />
-                <stop offset="100%" stop-color="#00f0ff" />
-              </linearGradient>
-            </defs>
-          </svg>
-        </div>
+        <svg viewBox="0 0 64 64" width="34" height="34" class="gz-logo-svg" aria-hidden="true">
+          <polygon points="32,3 59,18 59,46 32,61 5,46 5,18" fill="none" stroke="url(#gzGrad)" stroke-width="4" />
+          <path d="M18 22 H44 L36 33 H46 L22 47 L28 36 H18 Z" fill="url(#gzGrad)" />
+          <defs>
+            <linearGradient id="gzGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ffd60a" />
+              <stop offset="55%" stop-color="#ff2a85" />
+              <stop offset="100%" stop-color="#00f0ff" />
+            </linearGradient>
+          </defs>
+        </svg>
         <div class="gz-titles">
           <div class="gz-wordmark">GROUND ZERO <span class="gz-tag">PRO LAB</span></div>
           <div class="gz-sub">VICE CITY EDITION • CARBON SERIES</div>
@@ -32,7 +417,6 @@
       <button id="settings-btn" class="gz-gear" type="button" aria-label="Einstellungen">⚙</button>
     </header>
 
-    <!-- Frequenz-Steuerung -->
     <section class="freq-block">
       <div class="freq-row">
         <button id="step-down" class="step-btn" type="button">−</button>
@@ -48,7 +432,6 @@
       </div>
     </section>
 
-    <!-- Laufendes Absperrband ab <= 25 Hz -->
     <div id="sub-warning" class="hazard-tape" role="alert" aria-live="polite">
       <div class="hazard-track">
         <span>⚠ DANGER: SUB-25 Hz • EXTREME EXCURSION • TRIM ACTIVE ⚠</span>
@@ -58,13 +441,14 @@
       </div>
     </div>
 
-    <!-- Subwoofer-Bühne (kein Abschneiden beim Pulsieren) -->
     <main class="woofer-stage">
       <div class="woofer-rings" aria-hidden="true"></div>
-      <img id="woofer-img" src="assets/woofer.png" alt="Ground Zero Subwoofer" />
+      <div class="woofer-media">
+        <img id="woofer-img" src="./assets/woofer.png" alt="Ground Zero Subwoofer" />
+        <div id="woofer-fallback">GROUND ZERO<br />SPL 15"</div>
+      </div>
     </main>
 
-    <!-- Slider + Transport + Modi -->
     <footer class="controls-dock">
       <div class="slider-box">
         <div class="slider-label">FREQUENCY (5 – 60 Hz)</div>
@@ -86,6 +470,163 @@
     </footer>
   </div>
 
-  <script src="app.js"></script>
+  <script>
+    const appEl = document.getElementById('app');
+    const freqValue = document.getElementById('freq-value');
+    const sliderCurrent = document.getElementById('slider-current');
+    const freqSlider = document.getElementById('freq-slider');
+    const stepDown = document.getElementById('step-down');
+    const stepUp = document.getElementById('step-up');
+    const startBtn = document.getElementById('start-btn');
+    const subWarning = document.getElementById('sub-warning');
+    const modeBadge = document.getElementById('mode-badge');
+    const modeButtons = document.querySelectorAll('.mode-btn');
+    const wooferImg = document.getElementById('woofer-img');
+    const wooferFallback = document.getElementById('woofer-fallback');
+
+    wooferImg.addEventListener('error', () => {
+      wooferImg.style.display = 'none';
+      wooferFallback.style.display = 'flex';
+    });
+
+    let currentFreq = 44;
+    let currentMode = 'sine';
+    let isRunning = false;
+
+    let audioCtx = null;
+    let osc = null;
+    let gainNode = null;
+    let beatTimer = null;
+    let sweepTimer = null;
+
+    function computeTargetGain(freq) {
+      if (!isRunning) return 0.0001;
+      return freq <= 25 ? 0.18 : 0.45;
+    }
+
+    function syncUI() {
+      freqValue.textContent = String(currentFreq);
+      sliderCurrent.textContent = `${currentFreq} Hz`;
+      freqSlider.value = String(currentFreq);
+
+      subWarning.classList.toggle('active', currentFreq <= 25);
+      startBtn.classList.toggle('running', isRunning);
+      startBtn.textContent = isRunning ? '■ STOP SPL' : '▶ START SPL';
+      appEl.classList.toggle('playing', isRunning);
+
+      const labels = {
+        sine: '● SPL SINE',
+        beat: '● 4/4 BEAT',
+        sweep: '● SLOW SWEEP',
+      };
+      modeBadge.textContent = labels[currentMode] || '● SPL SINE';
+
+      if (osc && audioCtx) {
+        osc.frequency.setTargetAtTime(currentFreq, audioCtx.currentTime, 0.03);
+      }
+      if (gainNode && audioCtx) {
+        gainNode.gain.setTargetAtTime(computeTargetGain(currentFreq), audioCtx.currentTime, 0.06);
+      }
+    }
+
+    function stopTimers() {
+      clearInterval(beatTimer);
+      clearInterval(sweepTimer);
+      beatTimer = null;
+      sweepTimer = null;
+    }
+
+    function startAudio() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      osc = audioCtx.createOscillator();
+      gainNode = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = currentFreq;
+
+      gainNode.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+      osc.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+      osc.start();
+
+      isRunning = true;
+      syncUI();
+
+      if (currentMode === 'beat') {
+        let high = true;
+        beatTimer = setInterval(() => {
+          if (!gainNode || !audioCtx) return;
+          const base = computeTargetGain(currentFreq);
+          gainNode.gain.setTargetAtTime(high ? base : 0.03, audioCtx.currentTime, 0.02);
+          high = !high;
+        }, 300);
+      } else if (currentMode === 'sweep') {
+        let dir = 1;
+        sweepTimer = setInterval(() => {
+          currentFreq += dir;
+          if (currentFreq >= 55) dir = -1;
+          if (currentFreq <= 22) dir = 1;
+          syncUI();
+        }, 220);
+      }
+    }
+
+    function stopAudio() {
+      isRunning = false;
+      stopTimers();
+      if (gainNode && audioCtx) {
+        gainNode.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.04);
+      }
+      setTimeout(() => {
+        if (!isRunning && osc) {
+          try { osc.stop(); osc.disconnect(); } catch (_) {}
+          osc = null;
+        }
+      }, 120);
+      syncUI();
+    }
+
+    stepDown.addEventListener('click', () => {
+      currentFreq = Math.max(5, currentFreq - 1);
+      syncUI();
+    });
+
+    stepUp.addEventListener('click', () => {
+      currentFreq = Math.min(60, currentFreq + 1);
+      syncUI();
+    });
+
+    freqSlider.addEventListener('input', (e) => {
+      currentFreq = Number(e.target.value);
+      syncUI();
+    });
+
+    startBtn.addEventListener('click', () => {
+      if (isRunning) stopAudio();
+      else startAudio();
+    });
+
+    modeButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        modeButtons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentMode = btn.dataset.mode;
+        if (isRunning) {
+          stopAudio();
+          startAudio();
+        } else {
+          syncUI();
+        }
+      });
+    });
+
+    syncUI();
+  </script>
 </body>
 </html>
