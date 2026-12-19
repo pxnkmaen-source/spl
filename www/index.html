@@ -2,50 +2,90 @@
 <html lang="de">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>35 Hz Beat Lab</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>GZ SPL Lab</title>
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
+    <div id="drawer-backdrop" class="drawer-backdrop"></div>
+    
+    <!-- Verstecktes Drawer-Menü -->
+    <aside id="drawer" class="drawer">
+      <div class="drawer-header">
+        <h2>System Setup</h2>
+        <button id="close-drawer" class="icon-btn">✕</button>
+      </div>
+      
+      <div class="drawer-content">
+        <!-- Modus-Umschalter -->
+        <div class="field">
+          <span class="label">Betriebsmodus</span>
+          <div class="segmented">
+            <button class="seg-btn active" data-mode="sine">Dauerton (SPL)</button>
+            <button class="seg-btn" data-mode="beat">4/4 Beat Mode</button>
+          </div>
+        </div>
+
+        <hr class="divider" />
+
+        <!-- SPL Notizbuch -->
+        <div class="field">
+          <span class="label">dB Messung loggen</span>
+          <div class="log-inputs">
+            <input id="note-hz" type="number" placeholder="Hz" />
+            <input id="note-db" type="number" step="0.1" placeholder="dB" />
+            <input id="note-vol" type="number" placeholder="Vol" />
+            <button id="save-note-btn" class="btn-sub">+</button>
+          </div>
+        </div>
+
+        <div class="log-list-wrapper">
+          <table class="log-table">
+            <thead>
+              <tr>
+                <th>Hz</th>
+                <th>dB</th>
+                <th>Vol</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="log-body">
+              <!-- Notizen landen hier -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </aside>
+
     <main class="app">
       <header class="header">
         <div>
-          <h1>35 Hz Beat Lab</h1>
-          <p class="muted">Offline Web Audio · Sub-Pulse &amp; Test</p>
+          <p class="eyebrow">GROUND ZERO AUDIO</p>
+          <h1 id="hd-hz">35 Hz</h1>
         </div>
-        <span class="badge" id="engine-state">AUS</span>
+        <button id="open-drawer" class="icon-btn">⚙️</button>
       </header>
 
-      <section class="card">
-        <div class="grid-2">
-          <label class="field">
-            <span class="muted">Frequenz (Hz)</span>
-            <input id="freq-input" type="number" min="15" max="120" step="1" value="35" />
-          </label>
-          <label class="field">
-            <span class="muted">BPM</span>
-            <input id="bpm-input" type="number" min="60" max="220" step="1" value="140" />
-          </label>
-        </div>
+      <!-- Woofer Visualizer -->
+      <section class="visualizer-card">
+        <canvas id="woof-canvas" width="400" height="360"></canvas>
+        <span class="mode-badge" id="mode-badge">SPL SINE</span>
+      </section>
 
-        <div class="grid-3" id="patterns">
-          <button class="preset active" data-pattern="4on4" type="button">4/4 Kick</button>
-          <button class="preset" data-pattern="offbeat" type="button">Offbeat</button>
-          <button class="preset" data-pattern="burst" type="button">Burst</button>
-        </div>
-
+      <!-- Bedienpanel -->
+      <section class="control-card">
         <label class="field">
-          <span class="muted">Pegel (max. 0.85 zum Schutz)</span>
-          <input id="gain-slider" type="range" min="0.05" max="0.85" step="0.01" value="0.45" />
+          <div class="row-between">
+            <span class="label">Frequenz</span>
+            <span id="hz-val">35 Hz</span>
+          </div>
+          <input id="hz-slider" type="range" min="5" max="500" step="1" value="35" />
         </label>
 
-        <div class="grid-2">
-          <button class="btn" id="toggle-beat" type="button">Start</button>
-          <button class="btn ghost" id="export-wav" type="button">WAV Export (8s)</button>
-        </div>
-        <p class="muted" id="status-msg">Bereit. Gain erst vorsichtig hochziehen.</p>
+        <button id="power-btn" class="btn power-off">Start SPL</button>
       </section>
     </main>
+
     <script src="./app.js"></script>
   </body>
 </html>
