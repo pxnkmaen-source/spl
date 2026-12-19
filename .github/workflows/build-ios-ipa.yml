@@ -1,4 +1,4 @@
-name: Build iOS SPL App
+name: Build iOS IPA
 
 on:
   push:
@@ -15,7 +15,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Normalize icon path
         run: |
@@ -29,8 +29,17 @@ jobs:
           npm ci || npm install
           npm install -D @capacitor/assets
 
+      - name: Add iOS platform if missing
+        run: |
+          if [ ! -d ios ]; then
+            npx cap add ios
+          fi
+
       - name: Generate iOS App Icon
-        run: npx capacitor-assets generate --ios
+        run: |
+          if [ -f assets/icon.png ]; then
+            npx capacitor-assets generate --ios
+          fi
 
       - name: Sync Capacitor iOS
         run: npx cap sync ios
@@ -42,5 +51,12 @@ jobs:
             -scheme App \
             -sdk iphoneos \
             -configuration Release \
+            -archivePath build/App.xcarchive \
             CODE_SIGNING_ALLOWED=NO \
-            build
+            archive
+
+      - name: Upload archive artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-app-archive
+          path: build/App.xcarchive
