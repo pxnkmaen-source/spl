@@ -4,10 +4,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <title>Ground Zero Audio - SPL Lab</title>
-    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./styles.css?v=4" />
   </head>
   <body>
-    <!-- Verstecktes Notizen-Drawer-Menü -->
     <div id="drawer-backdrop" class="drawer-backdrop"></div>
     <aside id="drawer" class="drawer">
       <div class="drawer-header">
@@ -19,9 +18,9 @@
         <div class="field">
           <span class="label">dB Messung eintragen</span>
           <div class="log-inputs">
-            <input id="note-hz" type="number" inputmode="numeric" placeholder="Hz" />
-            <input id="note-db" type="number" inputmode="decimal" step="0.1" placeholder="dB" />
-            <input id="note-vol" type="number" inputmode="numeric" placeholder="Vol" />
+            <input id="note-hz" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Hz" autocomplete="off" />
+            <input id="note-db" type="text" inputmode="decimal" placeholder="dB" autocomplete="off" />
+            <input id="note-vol" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Vol" autocomplete="off" />
             <button id="save-note-btn" type="button" class="btn-add">+</button>
           </div>
         </div>
@@ -42,20 +41,12 @@
       </div>
     </aside>
 
-    <!-- Haupt-App -->
     <main class="app">
-      <!-- Top Bar -->
       <header class="topbar">
         <span class="brand-title">GROUND ZERO AUDIO</span>
-        <button id="open-drawer" type="button" class="gear-btn" aria-label="Notizen öffnen">
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3"></circle>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-          </svg>
-        </button>
+        <button id="open-drawer" type="button" class="gear-btn" aria-label="Notizen öffnen">⚙</button>
       </header>
 
-      <!-- Frequenz-Anzeige mit +/- 1 Hz Feintuning & Status-Pill -->
       <section class="readout">
         <div class="hz-stepper">
           <button id="hz-minus" type="button" class="step-btn" aria-label="1 Hz runter">−</button>
@@ -73,7 +64,6 @@
         </div>
       </section>
 
-      <!-- Subwoofer Bühne mit Glow, Ringen & Waveform -->
       <section class="stage">
         <div class="ambient-glow" id="ambient-glow"></div>
         <canvas id="fx-canvas" width="420" height="340"></canvas>
@@ -82,7 +72,6 @@
         </div>
       </section>
 
-      <!-- Unterer Steuerbereich -->
       <section class="bottom-controls">
         <div class="slider-section">
           <p class="slider-title">FREQUENCY (5 - 60 Hz)</p>
@@ -111,6 +100,6 @@
       </section>
     </main>
 
-    <script src="./app.js"></script>
+    <script src="./app.js?v=4"></script>
   </body>
 </html>
