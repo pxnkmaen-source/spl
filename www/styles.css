@@ -40,7 +40,7 @@ html, body {
     var(--bg);
 }
 
-/* Topbar exakt wie im Mockup */
+/* Topbar */
 .topbar {
   position: relative;
   height: 54px;
@@ -78,19 +78,50 @@ html, body {
   opacity: 0.6;
 }
 
-/* Großer Hz-Readout & Status-Pill */
+/* Großer Hz-Readout mit +/- Stepper */
 .readout {
   text-align: center;
-  margin-top: 22px;
+  margin-top: 20px;
   z-index: 3;
 }
 
-.readout h1 {
-  font-size: 56px;
+.hz-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+
+.hz-stepper h1 {
+  font-size: 54px;
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.05;
   color: #ffffff;
+  min-width: 158px;
+}
+
+.step-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(111, 227, 242, 0.28);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--cyan);
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.1s, background 0.15s;
+}
+
+.step-btn:active {
+  transform: scale(0.9);
+  background: rgba(111, 227, 242, 0.18);
 }
 
 .status-row {
@@ -313,7 +344,7 @@ input[type="range"]::-webkit-slider-thumb {
   transform: scale(0.985);
 }
 
-/* Mode Toggle unten */
+/* Mode Toggle unten (3 Modi) */
 .mode-switch {
   display: flex;
   align-items: center;
@@ -321,6 +352,7 @@ input[type="range"]::-webkit-slider-thumb {
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.1);
+  gap: 2px;
 }
 
 .mode-btn {
@@ -330,9 +362,9 @@ input[type="range"]::-webkit-slider-thumb {
   border-radius: 999px;
   background: transparent;
   color: #9aa3b2;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -379,6 +411,14 @@ input[type="range"]::-webkit-slider-thumb {
 
 .drawer.open {
   right: 0;
+}
+
+.drawer,
+.drawer input,
+.drawer button {
+  user-select: text;
+  -webkit-user-select: text;
+  pointer-events: auto;
 }
 
 .drawer-header {
@@ -443,6 +483,14 @@ input[type="range"]::-webkit-slider-thumb {
   font-size: 18px;
   font-weight: 800;
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.btn-add:active {
+  transform: scale(0.92);
+  opacity: 0.85;
 }
 
 .log-list-wrapper {
