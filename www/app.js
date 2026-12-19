@@ -1,4 +1,4 @@
-const STORAGE_KEY = "gz_spl_logs_v4";
+const STORAGE_KEY = "gz_spl_logs_v5";
 
 const hzSlider = document.getElementById("hz-slider");
 const hzMinus = document.getElementById("hz-minus");
