@@ -1,105 +1,91 @@
 <!doctype html>
 <html lang="de">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <title>Ground Zero Audio - SPL Lab</title>
-    <link rel="stylesheet" href="./styles.css?v=5" />
-  </head>
-  <body>
-    <div id="drawer-backdrop" class="drawer-backdrop"></div>
-    <aside id="drawer" class="drawer">
-      <div class="drawer-header">
-        <h2>SPL LOGBUCH</h2>
-        <button id="close-drawer" type="button" class="icon-btn-close">✕</button>
-      </div>
-
-      <div class="drawer-content">
-        <div class="field">
-          <span class="label">dB Messung eintragen</span>
-          <div class="log-inputs">
-            <input id="note-hz" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Hz" autocomplete="off" />
-            <input id="note-db" type="text" inputmode="decimal" placeholder="dB" autocomplete="off" />
-            <input id="note-vol" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Vol" autocomplete="off" />
-            <button id="save-note-btn" type="button" class="btn-add">+</button>
-          </div>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <title>Ground Zero Audio — SPL Lab</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Offizieller Ground-Zero-Style Header -->
+    <header class="gz-header">
+      <div class="gz-brand">
+        <div class="gz-emblem" aria-hidden="true">
+          <svg viewBox="0 0 64 64" class="gz-logo-svg">
+            <polygon points="32,3 59,18 59,46 32,61 5,46 5,18" fill="none" stroke="url(#gzGrad)" stroke-width="4" />
+            <path d="M18 22 H44 L36 33 H46 L22 47 L28 36 H18 Z" fill="url(#gzGrad)" />
+            <defs>
+              <linearGradient id="gzGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffd60a" />
+                <stop offset="55%" stop-color="#ff2a85" />
+                <stop offset="100%" stop-color="#00f0ff" />
+              </linearGradient>
+            </defs>
+          </svg>
         </div>
-
-        <div class="log-list-wrapper">
-          <table class="log-table">
-            <thead>
-              <tr>
-                <th>Hz</th>
-                <th>dB</th>
-                <th>Vol</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody id="log-body"></tbody>
-          </table>
+        <div class="gz-titles">
+          <div class="gz-wordmark">GROUND ZERO <span class="gz-tag">PRO LAB</span></div>
+          <div class="gz-sub">VICE CITY EDITION • CARBON SERIES</div>
         </div>
       </div>
-    </aside>
+      <button id="settings-btn" class="gz-gear" type="button" aria-label="Einstellungen">⚙</button>
+    </header>
 
-    <main class="app">
-      <header class="topbar">
-        <span class="brand-title">GROUND ZERO AUDIO</span>
-        <button id="open-drawer" type="button" class="gear-btn" aria-label="Notizen öffnen">⚙</button>
-      </header>
-
-      <section class="readout">
-        <div class="hz-stepper">
-          <button id="hz-minus" type="button" class="step-btn" aria-label="1 Hz runter">−</button>
-          <h1 id="hd-hz">35 Hz</h1>
-          <button id="hz-plus" type="button" class="step-btn" aria-label="1 Hz hoch">+</button>
+    <!-- Frequenz-Steuerung -->
+    <section class="freq-block">
+      <div class="freq-row">
+        <button id="step-down" class="step-btn" type="button">−</button>
+        <div class="freq-readout">
+          <span id="freq-value">44</span>
+          <span class="freq-unit">Hz</span>
         </div>
-        <div class="status-row">
-          <div class="status-pill" id="status-pill">
-            <span class="dot" id="status-dot"></span>
-            <span id="status-text">SPL SINE</span>
-          </div>
-          <div class="status-pill danger hidden" id="danger-pill">
-            <span>⚠️ SUB-25Hz</span>
-          </div>
-        </div>
-      </section>
+        <button id="step-up" class="step-btn" type="button">+</button>
+      </div>
+      <div class="status-pills">
+        <span id="mode-badge" class="pill pill-cyan">● SPL SINE</span>
+        <span id="trim-badge" class="pill pill-pink">AUTO-TRIM ≤25Hz</span>
+      </div>
+    </section>
 
-      <section class="stage">
-        <div class="ambient-glow" id="ambient-glow"></div>
-        <canvas id="fx-canvas" width="420" height="340"></canvas>
-        <div class="woofer-wrapper" id="woofer-wrapper">
-          <img src="./gz-sub.png" id="sub-img" alt="Ground Zero Subwoofer" class="sub-img" />
-        </div>
-      </section>
+    <!-- Laufendes Absperrband ab <= 25 Hz -->
+    <div id="sub-warning" class="hazard-tape" role="alert" aria-live="polite">
+      <div class="hazard-track">
+        <span>⚠ DANGER: SUB-25 Hz • EXTREME EXCURSION • TRIM ACTIVE ⚠</span>
+        <span>⚠ DANGER: SUB-25 Hz • EXTREME EXCURSION • TRIM ACTIVE ⚠</span>
+        <span>⚠ DANGER: SUB-25 Hz • EXTREME EXCURSION • TRIM ACTIVE ⚠</span>
+        <span>⚠ DANGER: SUB-25 Hz • EXTREME EXCURSION • TRIM ACTIVE ⚠</span>
+      </div>
+    </div>
 
-      <section class="bottom-controls">
-        <div class="slider-section">
-          <p class="slider-title">FREQUENCY (5 - 60 Hz)</p>
-          <div class="ruler-track">
-            <div class="ticks ticks-top" id="ticks-top"></div>
-            <input id="hz-slider" type="range" min="5" max="60" step="1" value="35" />
-            <div class="ticks ticks-bottom" id="ticks-bottom"></div>
-          </div>
-          <div class="slider-values">
-            <span>5 Hz</span>
-            <span id="slider-current-hz" class="val-center">35 Hz</span>
-            <span>60 Hz</span>
-          </div>
-        </div>
-
-        <button id="power-btn" type="button" class="btn-start">
-          <span id="power-icon" class="play-icon">▶</span>
-          <span id="power-label">START SPL</span>
-        </button>
-
-        <div class="mode-switch">
-          <button type="button" class="mode-btn active" data-mode="sine">SINE</button>
-          <button type="button" class="mode-btn" data-mode="beat">4/4 BEAT</button>
-          <button type="button" class="mode-btn" data-mode="sweep">SLOW SWEEP</button>
-        </div>
-      </section>
+    <!-- Subwoofer-Bühne (kein Abschneiden beim Pulsieren) -->
+    <main class="woofer-stage">
+      <div class="woofer-rings" aria-hidden="true"></div>
+      <img id="woofer-img" src="assets/woofer.png" alt="Ground Zero Subwoofer" />
     </main>
 
-    <script src="./app.js?v=5"></script>
-  </body>
+    <!-- Slider + Transport + Modi -->
+    <footer class="controls-dock">
+      <div class="slider-box">
+        <div class="slider-label">FREQUENCY (5 – 60 Hz)</div>
+        <input id="freq-slider" type="range" min="5" max="60" value="44" step="1" />
+        <div class="slider-ticks">
+          <span>5 Hz</span>
+          <span id="slider-current">44 Hz</span>
+          <span>60 Hz</span>
+        </div>
+      </div>
+
+      <button id="start-btn" class="transport-btn" type="button">▶ START SPL</button>
+
+      <div class="mode-tabs">
+        <button class="mode-btn active" data-mode="sine" type="button">SINE</button>
+        <button class="mode-btn" data-mode="beat" type="button">4/4 BEAT</button>
+        <button class="mode-btn" data-mode="sweep" type="button">SLOW SWEEP</button>
+      </div>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
 </html>
